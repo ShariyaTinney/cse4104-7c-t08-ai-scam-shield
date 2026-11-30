@@ -24,9 +24,9 @@ AI Scam Shield is a responsive web application for users in Bangladesh. A user s
 | Backend             | Node.js + Express.js                                     | Render   |
 | Database            | PostgreSQL                                               | Supabase |
 | Authentication      | JWT + bcrypt, role-based access                          | Backend  |
-| AI                  | Google Gemini API (OpenAI API as switchable alternative) |   -      |
-| Testing             | Jest, Postman                                            |   -      |
-| Design and diagrams | Figma, Draw.io                                           |   -      |
+| AI                  | Google Gemini API (OpenAI API as switchable alternative) |    -     |
+| Testing             | Jest, Postman                                            |    -     |
+| Design and diagrams | Figma, Draw.io                                           |    -     |
 
 API keys and database credentials stay in backend environment variables. They are never committed to GitHub.
 
