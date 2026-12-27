@@ -112,3 +112,32 @@ Course teacher: Md. Riaz Mahmud, Assistant Professor, Department of Computer Sci
 - Figma design: https://empty-ethics-42642708.figma.site/
 - UI/UX document: `documentation/CSE4104-7C-T08_UIDesign.pdf`
 - Design files: `design/`
+- ## Frontend UI & Bilingual Screenshots
+
+### 1. Landing / Home Page & Authentication
+
+| Home Page | Authentication Page |
+| :---: | :---: |
+| ![Home Page](screenshots/Home.png) | ![Authentication Page](screenshots/Auth.png) |
+
+### 2. Core Detection & Training Modules
+
+| AI Scam Checker | OCR Screenshot Upload |
+| :---: | :---: |
+| ![Scam Checker](screenshots/Scam%20Checker.png) | ![OCR Upload](screenshots/OCR%20Upload.png) |
+
+| AI Scam Trainer | User Dashboard |
+| :---: | :---: |
+| ![AI Trainer](screenshots/Ai%20Trainer.png) | ![User Dashboard](screenshots/Dashboard.png) |
+
+### 3. Community, Library & Admin Panel
+
+| Report Scam | Scam Library | Admin Panel |
+| :---: | :---: | :---: |
+| ![Report Scam](screenshots/Report.png) | ![Scam Library](screenshots/Library.png) | ![Admin Panel](screenshots/Admin.png) |
+
+### 4. Bilingual Support (English & Bangla Toggle)
+
+| English Mode | Bangla Mode |
+| :---: | :---: |
+| ![English View](screenshots/EN.png) | ![Bangla View](screenshots/BN.png) |
