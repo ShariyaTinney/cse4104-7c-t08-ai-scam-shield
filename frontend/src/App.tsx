@@ -172,7 +172,7 @@ function Checker({ t, value, setValue, result, onScan, report }: { t: Translate;
   const score = result?.score ?? 0
   const current = result?.text === value.trim()
   return <>
-    <Title label={t('SCAM CHECKER', 'স্ক্যাম চেকার')} title={t('Suspicious message? Check it first.', 'সন্দেহজনক মেসেজ? আগে যাচাই করুন।')} subtitle={t('Check an SMS, chat, or email for common scam warning signs. This demo uses simple rules, not live AI.', 'এসএমএস, চ্যাট বা ইমেইলে প্রতারণার সংকেত খুঁজুন। এই ডেমোতে সাধারণ নিয়ম ব্যবহার করা হয়।')} />
+    <Title label={t('SCAM CHECKER', 'স্ক্যাম চেকার')} title={t('Suspicious message? Check it first.', 'সন্দেহজনক মেসেজ? আগে যাচাই করুন।')} subtitle={t("Check an SMS, chat, or email for scam warning signs. The message is analyzed by Google Gemini AI, or by simple rules if AI is unavailable. Remove PINs and OTPs first.", "SMS, চ্যাট বা ইমেইলে প্রতারণার সংকেত যাচাই করুন। মেসেজটি Google Gemini AI বিশ্লেষণ করে; AI না পেলে সাধারণ নিয়মে যাচাই হয়। আগে পিন ও ওটিপি মুছে দিন।")} />
     <div className="grid items-start gap-5 lg:grid-cols-[.9fr_1.1fr]">
       <form className={`${card} p-5 sm:p-7`} onSubmit={e => { e.preventDefault(); if (!value.trim()) { setError(true); return } setError(false); onScan() }}>
         <div className="mb-5 flex items-center gap-3"><BadgeIcon name="scan" /><h2 className="font-display text-xl font-extrabold">{t('Message to check', 'যাচাইয়ের জন্য মেসেজ')}</h2></div>
@@ -190,7 +190,7 @@ function Checker({ t, value, setValue, result, onScan, report }: { t: Translate;
         {current && result ? <>
           <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <h3 className="text-sm font-bold">{result.flags.length} {t('Red Flags', 'সতর্ক সংকেত')}</h3>
-            {result.flags.length ? <ul className="mt-3 space-y-2 text-sm text-red-900">{result.flags.map(flag => <li className="flex items-start gap-2" key={flag.en}><span className="shrink-0"><Icon name="alert" size={16} /></span>{t(flag.en, flag.bn)}</li>)}</ul> : <p className={`mt-2 text-sm ${muted}`}>{t('No demo rules matched. That does not mean the message is safe.', 'ডেমোতে কোনো সংকেত পাওয়া যায়নি। এর অর্থ এই নয় যে মেসেজটি নিরাপদ।')}</p>}
+            {result.flags.length ? <ul className="mt-3 space-y-2 text-sm text-red-900">{result.flags.map(flag => <li className="flex items-start gap-2" key={flag.en}><span className="shrink-0"><Icon name="alert" size={16} /></span>{t(flag.en, flag.bn)}</li>)}</ul> : <p className={`mt-2 text-sm ${muted}`}>{t("No warning signs found. That does not mean the message is safe.", "কোনো সংকেত পাওয়া যায়নি। এর অর্থ এই নয় যে মেসেজটি নিরাপদ।")}</p>}
           </div>
           <h3 className="mt-5 text-sm font-bold">4 {t('Recommended Actions', 'পরামর্শ')}</h3>
           <ul className="mt-3 space-y-2 text-sm">{actions.map(([en, translated]) => <li className="flex items-start gap-2" key={en}><span className="shrink-0 text-shield"><Icon name="check" size={16} /></span>{t(en, translated)}</li>)}</ul>
@@ -290,7 +290,7 @@ const reportTypes = [['SMS or chat', 'এসএমএস বা চ্যাট'
 function ReportForm({ t, initial, add }: { t: Translate; initial: string; add: (type: string, text: string) => void }) {
   const [status, setStatus] = useState<'idle' | 'error' | 'success'>('idle')
   return <>
-    <Title label={t('REPORT', 'রিপোর্ট')} title={t('Report a suspicious message.', 'সন্দেহজনক মেসেজ রিপোর্ট করুন।')} subtitle={t('Add an example to the session’s demo review queue. Reports are not sent to any organization.', 'ডেমো পর্যালোচনা তালিকায় উদাহরণ যোগ করুন। রিপোর্ট কোনো সংস্থায় পাঠানো হয় না।')} />
+    <Title label={t('REPORT', 'রিপোর্ট')} title={t('Report a suspicious message.', 'সন্দেহজনক মেসেজ রিপোর্ট করুন।')} subtitle={t("Submit a report for admin review. Reports are not sent to any organization.", "অ্যাডমিনের পর্যালোচনার জন্য রিপোর্ট দিন। রিপোর্ট কোনো প্রতিষ্ঠানে পাঠানো হয় না।")} />
     <form className={`${card} max-w-3xl space-y-5 p-5 sm:p-8`} onSubmit={e => {
       e.preventDefault()
       const data = new FormData(e.currentTarget)
@@ -304,9 +304,9 @@ function ReportForm({ t, initial, add }: { t: Translate; initial: string; add: (
     }}>
       <div><Label htmlFor="category">{t('Report category', 'রিপোর্টের ধরন')}</Label><select id="category" name="category" required className={input}><option value="">{t('Choose a category', 'ধরন বেছে নিন')}</option>{reportTypes.map(([en, translated]) => <option value={en} key={en}>{t(en, translated)}</option>)}</select></div>
       <div><Label htmlFor="details">{t('What happened?', 'কী ঘটেছে?')}</Label><textarea id="details" name="details" className={`${input} resize-y`} defaultValue={initial} rows={6} required minLength={10} maxLength={3000} aria-describedby="report-help" placeholder={t('Describe the message or incident…', 'মেসেজ বা ঘটনাটি বর্ণনা করুন…')} /><p id="report-help" className={`mt-2 text-sm ${muted}`}>{t('Use at least 10 characters. Remove personal information, PINs, and OTPs.', 'কমপক্ষে ১০টি অক্ষর লিখুন। ব্যক্তিগত তথ্য, পিন ও ওটিপি মুছে দিন।')}</p></div>
-      <Button type="submit"><Icon name="flag" size={17} />{t('Submit demo report', 'ডেমো রিপোর্ট জমা দিন')}</Button>
+      <Button type="submit"><Icon name="flag" size={17} />{t("Submit report", "রিপোর্ট জমা দিন")}</Button>
       {status === 'error' && <p role="alert" className="text-sm text-red-800">{t('Enter at least 10 characters of report details.', 'রিপোর্টে কমপক্ষে ১০টি অক্ষর লিখুন।')}</p>}
-      {status === 'success' && <Notice>{t('Report added to the demo review queue for this session.', 'এই সেশনের ডেমো পর্যালোচনা তালিকায় রিপোর্ট যোগ হয়েছে।')}</Notice>}
+      {status === 'success' && <Notice>{t("Report submitted.", "রিপোর্ট জমা হয়েছে।")}</Notice>}
     </form>
   </>
 }
@@ -346,7 +346,7 @@ function Dashboard({ t, bn, scans, reports, answers, go }: { t: Translate; bn: b
   const high = scans.filter(scan => scan.score >= 75).length
   const caution = scans.filter(scan => scan.score > 0 && scan.score < 75).length
   return <>
-    <Title label={t('DASHBOARD', 'ড্যাশবোর্ড')} title={t('Your safety activity.', 'আপনার নিরাপত্তা কার্যক্রম।')} subtitle={t('See your checks, reports, and training progress in this demo session.', 'এই ডেমো সেশনের যাচাই, রিপোর্ট ও প্রশিক্ষণের অগ্রগতি দেখুন।')} />
+    <Title label={t('DASHBOARD', 'ড্যাশবোর্ড')} title={t('Your safety activity.', 'আপনার নিরাপত্তা কার্যক্রম।')} subtitle={t("See your checks, reports, and training progress.", "আপনার যাচাই, রিপোর্ট ও প্রশিক্ষণের অগ্রগতি দেখুন।")} />
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map(metric => <article key={metric.title} className={`${card} p-5`}><BadgeIcon name={metric.icon} /><p className="mt-3 font-display text-3xl font-extrabold">{metric.value}</p><h2 className={`mt-1 text-sm font-bold ${muted}`}>{metric.title}</h2></article>)}</div>
     <div className="mt-5 grid gap-5 lg:grid-cols-[.75fr_1.25fr]">
       <section className={`${card} p-5 sm:p-7`}>
@@ -369,7 +369,7 @@ function Admin({ t, bn, reports, toggle }: { t: Translate; bn: boolean; reports:
   const pending = reports.filter(report => !report.reviewed).length
   const shown = reports.filter(report => filter === 'all' || report.reviewed === (filter === 'reviewed'))
   return <>
-    <Title label={t('ADMIN DEMO', 'অ্যাডমিন ডেমো')} title={t('Review incoming reports.', 'জমা দেওয়া রিপোর্ট পর্যালোচনা করুন।')} subtitle={t('This is a mock review screen, not a protected admin area. Changes last for this session only.', 'এটি একটি ডেমো পর্যালোচনা স্ক্রিন, সুরক্ষিত অ্যাডমিন এলাকা নয়। পরিবর্তন শুধু এই সেশনে থাকবে।')} />
+    <Title label={t("ADMIN", "অ্যাডমিন")} title={t('Review incoming reports.', 'জমা দেওয়া রিপোর্ট পর্যালোচনা করুন।')} subtitle={t("Only admins can open this screen. Report data comes from the database.", "শুধু অ্যাডমিন এই পাতা খুলতে পারেন। রিপোর্টের তথ্য ডেটাবেস থেকে আসে।")} />
     <section className={`${card} p-5 sm:p-7`}>
       <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="font-display text-2xl font-extrabold">{t('Report queue', 'রিপোর্ট তালিকা')}</h2><p className={`mt-1 text-sm ${muted}`}>{pending} {t('pending', 'অপেক্ষমাণ')} · {reports.length - pending} {t('reviewed', 'পর্যালোচিত')}</p></div><div><Label htmlFor="review-filter">{t('Filter by status', 'অবস্থা অনুযায়ী দেখুন')}</Label><select id="review-filter" value={filter} onChange={e => setFilter(e.target.value)} className={input}><option value="all">{t('All statuses', 'সব অবস্থা')}</option><option value="pending">{t('Pending', 'অপেক্ষমাণ')}</option><option value="reviewed">{t('Reviewed', 'পর্যালোচিত')}</option></select></div></div>
       <div className="mt-5 divide-y divide-slate-200 border-t border-slate-200">
@@ -429,10 +429,21 @@ export default function App() {
     }
   }, [page])
   function go(next: Page) { setPage(next); setMenu(false) }
-  function scan(text: string, source: Scan['source']) {
+  async function scan(text: string, source: Scan['source']) {
     const clean = text.trim()
-    setScans(items => [{ ...assess(clean), text: clean, date: Date.now(), source }, ...items])
-    api('/api/scans', 'POST', { ...assess(clean), text: clean, date: Date.now(), source }, token).catch(fail)
+    setSyncError(t('Checking…', 'যাচাই হচ্ছে…'))
+    let result: Pick<Scan, 'flags' | 'score'>
+    let note = ''
+    try {
+      result = await api('/api/analyze', 'POST', { text: clean }, token)
+    } catch {
+      result = assess(clean)
+      note = t('AI is unavailable, so simple rules were used.', 'AI পাওয়া যায়নি, তাই সাধারণ নিয়মে যাচাই হয়েছে।')
+    }
+    const item = { ...result, text: clean, date: Date.now(), source }
+    setSyncError(note)
+    setScans(items => [item, ...items])
+    api('/api/scans', 'POST', item, token).catch(fail)
   }
   function navigation(mobile = false) {
     return pages.map(([name, translation]) => <button key={name} aria-current={page === name ? 'page' : undefined} onClick={() => go(name)} className={`min-h-11 rounded-lg px-2.5 text-sm font-bold whitespace-nowrap transition-colors ${mobile ? 'text-left' : ''} ${page === name ? 'bg-[#e9f6ee] text-green-800' : 'text-slate-600 hover:bg-slate-100 hover:text-navy'}`}>{t(name, translation)}</button>)
@@ -473,7 +484,7 @@ export default function App() {
       {open && page === 'Admin' && <Admin t={t} bn={bn} reports={reports} toggle={id => { api(`/api/reports/${id}`, 'PATCH', undefined, token).then((r: Report) => setReports(items => items.map(item => item.id === id ? r : item))).catch(fail) }} />}
     </main>
     <footer className="border-t border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-7"><span className="inline-flex items-center gap-2 text-sm font-bold"><span className="text-shield"><Icon name="shield" size={17} /></span>AI Scam Shield</span><p className={`text-sm ${muted}`}>{t('Awareness is your strongest shield. • Session-only demo', 'সচেতনতাই আপনার সবচেয়ে শক্তিশালী ঢাল। • সেশন-ভিত্তিক ডেমো')}</p></div>
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-7"><span className="inline-flex items-center gap-2 text-sm font-bold"><span className="text-shield"><Icon name="shield" size={17} /></span>AI Scam Shield</span><p className={`text-sm ${muted}`}>{t('Awareness is your strongest shield. • CSE 4104 Project', 'সচেতনতাই আপনার সবচেয়ে শক্তিশালী ঢাল। • সেশন-ভিত্তিক ডেমো')}</p></div>
     </footer>
   </>
 }
