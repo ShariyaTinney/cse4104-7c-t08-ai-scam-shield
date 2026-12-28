@@ -391,9 +391,17 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null)
   const [loadError, setLoadError] = useState('')
   const [value, setValue] = useState(sample)
-  const [scans, setScans] = useState<Scan[]>(() => [{ ...assess(sample), text: sample, date: Date.now(), source: 'Message' }])
-  const [reports, setReports] = useState<Report[]>(() => [{ id: 0, type: 'SMS or chat', text: 'Demo report: An unexpected lottery message requested a processing fee.', reviewed: false, date: Date.now() }])
+  const [scans, setScans] = useState<Scan[]>([])
+  const [reports, setReports] = useState<Report[]>([])
   const [answers, setAnswers] = useState<boolean[]>([])
+  const [syncError, setSyncError] = useState('')
+  const fail = (e: Error) => setSyncError(e.message)
+  useEffect(() => {
+    setScans([]); setReports([]); setSyncError('')
+    if (!token) return
+    api('/api/scans', 'GET', undefined, token).then(setScans).catch(fail)
+    api('/api/reports', 'GET', undefined, token).then(setReports).catch(fail)
+  }, [token])
   const [draft, setDraft] = useState('')
   const main = useRef<HTMLElement>(null)
   const previous = useRef<Page>('Home')
@@ -424,6 +432,7 @@ export default function App() {
   function scan(text: string, source: Scan['source']) {
     const clean = text.trim()
     setScans(items => [{ ...assess(clean), text: clean, date: Date.now(), source }, ...items])
+    api('/api/scans', 'POST', { ...assess(clean), text: clean, date: Date.now(), source }, token).catch(fail)
   }
   function navigation(mobile = false) {
     return pages.map(([name, translation]) => <button key={name} aria-current={page === name ? 'page' : undefined} onClick={() => go(name)} className={`min-h-11 rounded-lg px-2.5 text-sm font-bold whitespace-nowrap transition-colors ${mobile ? 'text-left' : ''} ${page === name ? 'bg-[#e9f6ee] text-green-800' : 'text-slate-600 hover:bg-slate-100 hover:text-navy'}`}>{t(name, translation)}</button>)
@@ -454,13 +463,14 @@ export default function App() {
       {token && page === 'Admin' && user?.role !== 'Admin' && <p role="alert">Admin access only.</p>}
       {open && page === 'Profile' && (user ? <Profile user={user} token={token} onSaved={setUser} onLogout={logout} /> : <p>Loading…</p>)}
       {token && page === 'Auth' && <p>You are signed in.</p>}
+      {syncError && <p role="alert">{syncError}</p>}
       {open && page === 'Scam Checker' && <Checker t={t} value={value} setValue={setValue} result={scans[0]} onScan={() => scan(value, 'Message')} report={() => { setDraft(value); go('Report') }} />}
       {open && page === 'OCR Upload' && <Ocr t={t} onAnalyze={text => { setValue(text); scan(text, 'Image'); go('Scam Checker') }} />}
       {open && page === 'AI Trainer' && <Trainer t={t} answers={answers} setAnswers={setAnswers} />}
       {open && page === 'Dashboard' && <Dashboard t={t} bn={bn} scans={scans} reports={reports} answers={answers} go={go} />}
-      {open && page === 'Report' && <ReportForm t={t} initial={draft} add={(type, text) => { setDraft(''); setReports(items => [{ id: items.length, type, text, reviewed: false, date: Date.now() }, ...items]) }} />}
+      {open && page === 'Report' && <ReportForm t={t} initial={draft} add={(type, text) => { setDraft(''); api('/api/reports', 'POST', { type, text }, token).then((r: Report) => setReports(items => [r, ...items])).catch(fail) }} />}
       {open && page === 'Library' && <Library t={t} />}
-      {open && page === 'Admin' && <Admin t={t} bn={bn} reports={reports} toggle={id => setReports(items => items.map(item => item.id === id ? { ...item, reviewed: !item.reviewed } : item))} />}
+      {open && page === 'Admin' && <Admin t={t} bn={bn} reports={reports} toggle={id => { api(`/api/reports/${id}`, 'PATCH', undefined, token).then((r: Report) => setReports(items => items.map(item => item.id === id ? r : item))).catch(fail) }} />}
     </main>
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-7"><span className="inline-flex items-center gap-2 text-sm font-bold"><span className="text-shield"><Icon name="shield" size={17} /></span>AI Scam Shield</span><p className={`text-sm ${muted}`}>{t('Awareness is your strongest shield. • Session-only demo', 'সচেতনতাই আপনার সবচেয়ে শক্তিশালী ঢাল। • সেশন-ভিত্তিক ডেমো')}</p></div>

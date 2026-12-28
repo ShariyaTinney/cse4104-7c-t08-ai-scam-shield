@@ -171,6 +171,8 @@ app.put("/api/profile", verifyToken, async (req, res) => {
 });
 
 // 404 handler
+app.use("/api", require("./featureApi"));
+
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
 });
