@@ -141,3 +141,19 @@ Course teacher: Md. Riaz Mahmud, Assistant Professor, Department of Computer Sci
 | English Mode | Bangla Mode |
 | :---: | :---: |
 | ![English View](screenshots/EN.png) | ![Bangla View](screenshots/BN.png) |
+
+## Run locally
+
+1. Database: run `database/schema.sql` in the Supabase SQL Editor.
+2. Backend: create `backend/.env` with `PORT=5000`, `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY` and optionally `GEMINI_MODEL`. Then `cd backend && npm install && npm start`.
+3. Frontend: `cd frontend && npm install && npm run dev`, then open the printed local address.
+
+## API summary
+
+- `POST /api/auth/register`, `/login`, `/logout`
+- `GET, PUT /api/profile`
+- `POST /api/analyze` (Gemini AI scam analysis)
+- `GET, POST /api/scans`
+- `GET, POST /api/reports`, `PATCH /api/reports/:id` (admin)
+
+Do not commit `.env`.
