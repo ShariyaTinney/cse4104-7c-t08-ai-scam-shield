@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
+import { Auth, Profile } from './Account'
+import { api } from './api'
+import type { User } from './api'
 
 const paths = {
   shield: 'M12 22s7-3.4 7-10V5l-7-3-7 3v7c0 6.6 7 10 7 10Z M9 12l2 2 4-4',
@@ -26,7 +29,7 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 const pages = [
   ['Home', 'হোম'], ['Auth', 'অ্যাকাউন্ট'], ['Scam Checker', 'স্ক্যাম চেকার'],
   ['OCR Upload', 'ছবি আপলোড'], ['AI Trainer', 'প্রশিক্ষণ'], ['Dashboard', 'ড্যাশবোর্ড'],
-  ['Report', 'রিপোর্ট'], ['Library', 'লাইব্রেরি'], ['Admin', 'অ্যাডমিন'],
+  ['Report', 'রিপোর্ট'], ['Library', 'লাইব্রেরি'], ['Admin', 'অ্যাডমিন'], ['Profile', 'প্রোফাইল'],
 ] as const
 type Page = typeof pages[number][0]
 type Translate = (en: string, bn: string) => string
@@ -163,46 +166,6 @@ function Home({ t, go, signIn }: { t: Translate; go: (page: Page) => void; signI
   </>
 }
 
-function Auth({ t, mode, setMode, account, setAccount }: { t: Translate; mode: 'create' | 'sign'; setMode: (mode: 'create' | 'sign') => void; account: string; setAccount: (value: string) => void }) {
-  const creating = mode === 'create'
-  const [error, setError] = useState('')
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const name = String(data.get('name') ?? '').trim()
-    if (creating && !name) { setError(t('Enter your full name.', 'আপনার পুরো নাম লিখুন।')); return }
-    setAccount(name || String(data.get('email')))
-    setError('')
-    event.currentTarget.reset()
-  }
-  return <>
-    <Title label={t('YOUR ACCOUNT', 'আপনার অ্যাকাউন্ট')} title={t('Stay connected. Stay protected.', 'সংযুক্ত থাকুন। সুরক্ষিত থাকুন।')} subtitle={t('Explore a personal safety space to check messages and practice spotting scams.', 'মেসেজ যাচাই ও প্রতারণা শনাক্ত করার অনুশীলন করুন।')} />
-    <div className="grid gap-5 lg:grid-cols-[.9fr_1.1fr]">
-      <aside className="relative isolate flex flex-col justify-center overflow-hidden rounded-2xl bg-navy p-7 text-white sm:p-10">
-        <div aria-hidden="true" className="absolute -right-36 -bottom-40 -z-10 size-96 rounded-full border border-[#41766c] shadow-[0_0_0_28px_#24475a,0_0_0_54px_#1a3c51]" />
-        <BadgeIcon name="shield" tone="bg-[#24534f] text-[#a1f2ca]" />
-        <h2 className="mt-6 max-w-[14ch] font-display text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{t('A little awareness. A stronger you.', 'একটু সচেতনতা। আরও সুরক্ষিত আপনি।')}</h2>
-        <p className="mt-4 max-w-sm leading-relaxed text-[#d5e1ec]">{t('Build the confidence to pause, verify, and protect yourself in everyday digital life.', 'দৈনন্দিন ডিজিটাল জীবনে থামুন, যাচাই করুন এবং নিজেকে সুরক্ষিত রাখুন।')}</p>
-        <p className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#a1f2ca]"><Icon name="lock" size={18} />{t('A frontend demo. No account is created.', 'এটি একটি ডেমো। কোনো অ্যাকাউন্ট তৈরি হয় না।')}</p>
-      </aside>
-      <section className={`${card} p-5 sm:p-8`}>
-        <h2 className="font-display text-2xl font-extrabold tracking-tight">{t('Your safety starts here', 'আপনার নিরাপত্তা এখানেই শুরু')}</h2>
-        <div role="group" aria-label={t('Account mode', 'অ্যাকাউন্ট মোড')} className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
-          {(['create', 'sign'] as const).map(tab => <button key={tab} aria-pressed={mode === tab} onClick={() => { setMode(tab); setError('') }} className={`min-h-11 rounded-lg px-2 text-sm font-bold ${mode === tab ? 'bg-white text-shield shadow-sm' : 'text-slate-600 hover:text-navy'}`}>{tab === 'create' ? t('Create account', 'অ্যাকাউন্ট খুলুন') : t('Sign in', 'সাইন ইন')}</button>)}
-        </div>
-        <form key={mode} onSubmit={submit} className="mt-5 space-y-4">
-          {creating && <div><Label htmlFor="name">{t('Full name', 'পুরো নাম')}</Label><input id="name" name="name" className={input} autoComplete="name" required maxLength={100} placeholder={t('Your full name', 'আপনার পুরো নাম')} /></div>}
-          <div><Label htmlFor="email">{t('Email', 'ইমেইল')}</Label><input id="email" name="email" className={input} type="email" autoComplete="email" required placeholder="name@example.com" /></div>
-          <div><Label htmlFor="password">{t('Password', 'পাসওয়ার্ড')}</Label><input id="password" name="password" className={input} type="password" autoComplete={creating ? 'new-password' : 'current-password'} required minLength={8} aria-describedby="password-help" placeholder={t('Enter a demo password', 'ডেমো পাসওয়ার্ড লিখুন')} /><p id="password-help" className={`mt-1.5 text-sm ${muted}`}>{t('Use at least 8 characters. Do not use a real password here.', 'কমপক্ষে ৮টি অক্ষর ব্যবহার করুন। আসল পাসওয়ার্ড দেবেন না।')}</p></div>
-          {creating && <div><Label htmlFor="role">{t('Role', 'ভূমিকা')}</Label><select id="role" name="role" className={input} required><option value="">{t('Select a role', 'ভূমিকা নির্বাচন করুন')}</option><option>{t('Individual', 'ব্যক্তি')}</option><option>{t('Student', 'শিক্ষার্থী')}</option><option>{t('Educator', 'শিক্ষক')}</option></select></div>}
-          {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
-          <Button type="submit">{creating ? t('Create demo account', 'ডেমো অ্যাকাউন্ট খুলুন') : t('Sign in to demo', 'ডেমোতে সাইন ইন করুন')}<Icon name="arrow" size={17} /></Button>
-        </form>
-        {account && <Notice>{t('Demo session active for', 'ডেমো সেশন চালু:')} <strong className="break-all">{account}</strong>. <button className="min-h-11 font-bold underline" onClick={() => setAccount('')}>{t('End session', 'সেশন শেষ করুন')}</button></Notice>}
-      </section>
-    </div>
-  </>
-}
 
 function Checker({ t, value, setValue, result, onScan, report }: { t: Translate; value: string; setValue: (s: string) => void; result: Scan | undefined; onScan: () => void; report: () => void }) {
   const [error, setError] = useState(false)
@@ -424,7 +387,9 @@ export default function App() {
   const [bn, setBn] = useState(false)
   const [menu, setMenu] = useState(false)
   const [mode, setMode] = useState<'create' | 'sign'>('create')
-  const [account, setAccount] = useState('')
+  const [token, setToken] = useState(() => localStorage.getItem('token') ?? '')
+  const [user, setUser] = useState<User | null>(null)
+  const [loadError, setLoadError] = useState('')
   const [value, setValue] = useState(sample)
   const [scans, setScans] = useState<Scan[]>(() => [{ ...assess(sample), text: sample, date: Date.now(), source: 'Message' }])
   const [reports, setReports] = useState<Report[]>(() => [{ id: 0, type: 'SMS or chat', text: 'Demo report: An unexpected lottery message requested a processing fee.', reviewed: false, date: Date.now() }])
@@ -433,6 +398,20 @@ export default function App() {
   const main = useRef<HTMLElement>(null)
   const previous = useRef<Page>('Home')
   const t: Translate = (en, translated) => bn ? translated : en
+  function logout() {
+    if (token) api('/api/auth/logout', 'POST', undefined, token).catch(() => {})
+    clear()
+  }
+  function clear() { localStorage.removeItem('token'); setToken(''); setUser(null); setPage('Home') }
+  useEffect(() => {
+    window.addEventListener('session-expired', clear)
+    return () => window.removeEventListener('session-expired', clear)
+  }, [])
+  useEffect(() => {
+    setLoadError('')
+    if (token) api('/api/profile', 'GET', undefined, token).then(setUser).catch(e => setLoadError(e.message))
+  }, [token])
+  const open = page === 'Home' || (!!token && (page !== 'Admin' || user?.role === 'Admin'))
   useEffect(() => { document.documentElement.lang = bn ? 'bn' : 'en' }, [bn])
   useEffect(() => {
     if (previous.current !== page) {
@@ -470,14 +449,18 @@ export default function App() {
     </header>
     <main id="main" tabIndex={-1} ref={main} className="mx-auto min-h-[calc(100vh-168px)] max-w-[1280px] px-4 pt-7 pb-11 outline-none sm:px-7 sm:pt-9">
       {page === 'Home' && <Home t={t} go={go} signIn={() => { setMode('sign'); go('Auth') }} />}
-      {page === 'Auth' && <Auth t={t} mode={mode} setMode={setMode} account={account} setAccount={setAccount} />}
-      {page === 'Scam Checker' && <Checker t={t} value={value} setValue={setValue} result={scans[0]} onScan={() => scan(value, 'Message')} report={() => { setDraft(value); go('Report') }} />}
-      {page === 'OCR Upload' && <Ocr t={t} onAnalyze={text => { setValue(text); scan(text, 'Image'); go('Scam Checker') }} />}
-      {page === 'AI Trainer' && <Trainer t={t} answers={answers} setAnswers={setAnswers} />}
-      {page === 'Dashboard' && <Dashboard t={t} bn={bn} scans={scans} reports={reports} answers={answers} go={go} />}
-      {page === 'Report' && <ReportForm t={t} initial={draft} add={(type, text) => { setDraft(''); setReports(items => [{ id: items.length, type, text, reviewed: false, date: Date.now() }, ...items]) }} />}
-      {page === 'Library' && <Library t={t} />}
-      {page === 'Admin' && <Admin t={t} bn={bn} reports={reports} toggle={id => setReports(items => items.map(item => item.id === id ? { ...item, reviewed: !item.reviewed } : item))} />}
+      {(page === 'Auth' || (!token && page !== 'Home')) && !user && !token && <Auth mode={mode} setMode={setMode} onLogin={value => { localStorage.setItem('token', value); setToken(value); setPage('Dashboard') }} />}
+      {token && loadError && <p role="alert">{loadError} <button className="underline" onClick={logout}>Log out</button></p>}
+      {token && page === 'Admin' && user?.role !== 'Admin' && <p role="alert">Admin access only.</p>}
+      {open && page === 'Profile' && (user ? <Profile user={user} token={token} onSaved={setUser} onLogout={logout} /> : <p>Loading…</p>)}
+      {token && page === 'Auth' && <p>You are signed in.</p>}
+      {open && page === 'Scam Checker' && <Checker t={t} value={value} setValue={setValue} result={scans[0]} onScan={() => scan(value, 'Message')} report={() => { setDraft(value); go('Report') }} />}
+      {open && page === 'OCR Upload' && <Ocr t={t} onAnalyze={text => { setValue(text); scan(text, 'Image'); go('Scam Checker') }} />}
+      {open && page === 'AI Trainer' && <Trainer t={t} answers={answers} setAnswers={setAnswers} />}
+      {open && page === 'Dashboard' && <Dashboard t={t} bn={bn} scans={scans} reports={reports} answers={answers} go={go} />}
+      {open && page === 'Report' && <ReportForm t={t} initial={draft} add={(type, text) => { setDraft(''); setReports(items => [{ id: items.length, type, text, reviewed: false, date: Date.now() }, ...items]) }} />}
+      {open && page === 'Library' && <Library t={t} />}
+      {open && page === 'Admin' && <Admin t={t} bn={bn} reports={reports} toggle={id => setReports(items => items.map(item => item.id === id ? { ...item, reviewed: !item.reviewed } : item))} />}
     </main>
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-7"><span className="inline-flex items-center gap-2 text-sm font-bold"><span className="text-shield"><Icon name="shield" size={17} /></span>AI Scam Shield</span><p className={`text-sm ${muted}`}>{t('Awareness is your strongest shield. • Session-only demo', 'সচেতনতাই আপনার সবচেয়ে শক্তিশালী ঢাল। • সেশন-ভিত্তিক ডেমো')}</p></div>

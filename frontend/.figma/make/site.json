@@ -1,0 +1,10 @@
+{
+  "description": "Helps people spot digital scams by checking suspicious messages, analyzing uploaded screenshots, and learning practical ways to stay safe online.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
