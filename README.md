@@ -156,4 +156,4 @@ Course teacher: Md. Riaz Mahmud, Assistant Professor, Department of Computer Sci
 - `GET, POST /api/scans`
 - `GET, POST /api/reports`, `PATCH /api/reports/:id` (admin)
 
-Do not commit `.env`.
+
