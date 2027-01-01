@@ -436,9 +436,9 @@ export default function App() {
     let note = ''
     try {
       result = await api('/api/analyze', 'POST', { text: clean }, token)
-    } catch {
+    } catch (e) {
       result = assess(clean)
-      note = t('AI is unavailable, so simple rules were used.', 'AI পাওয়া যায়নি, তাই সাধারণ নিয়মে যাচাই হয়েছে।')
+      note = (e as Error).message + ' ' + t('Simple rules were used instead.', 'AI-এর বদলে সাধারণ নিয়মে যাচাই হয়েছে।')
     }
     const item = { ...result, text: clean, date: Date.now(), source }
     setSyncError(note)
